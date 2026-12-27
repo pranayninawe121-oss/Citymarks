@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Citymarks</title>
+<meta name="claude:search" content="Citymarks is a travel bingo card and diary, also called city bingo. It suggests squares for the month, local time and sunset. Pick any of 130,000 cities, choose a theme and card size, then tick off things to see, eat and do. Add photos, notes and ratings, see every city on a world map, save a share picture and play the same card with friends. Fifty cities have local cards. Illustrated skylines. Also: travel bucket list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0f5a63">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&family=DM+Serif+Display&display=swap">
+<style>
+:root{color-scheme:light dark;--h:#0f5a63;--gold:#f0b93a;--bg:light-dark(color-mix(in oklab,var(--h) 7%,#fff),color-mix(in oklab,var(--h) 16%,#0c0c0e));--paper:light-dark(#fff,color-mix(in oklab,var(--h) 12%,#19191c));--ink:light-dark(#17181b,#f4f2f0);--soft:light-dark(#5a5d63,#b3b1b3);--line:light-dark(color-mix(in oklab,var(--h) 18%,#fff),color-mix(in oklab,var(--h) 30%,#38383d));--key:light-dark(var(--h),color-mix(in oklab,var(--h) 45%,#fff))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.02;margin:0}h2{font-size:30px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-weight:600;text-decoration:none;color:var(--ink);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}.main{background:var(--h);border-color:var(--h);color:#fff}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1060px;margin:auto;padding-inline:16px}.row{display:flex;flex-wrap:wrap;gap:8px}.soft{color:var(--soft)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></symbol><symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.500 7-11.500a7 7 0 0 0-14 0C5 14.500 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></symbol><symbol id="die" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01M12 12h.01"/></symbol><symbol id="up" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></symbol></svg>
+<style>
+.hero{position:relative;background:var(--h);color:#fff;overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;min-height:clamp(330px,46vw,430px);display:flex;flex-direction:column;padding-block:14px 92px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:22px}
+.seg{display:flex;background:#0000003d;border-radius:12px;padding:3px}.seg button{border:0;background:none;color:#fff;padding:6px 13px;border-radius:9px}.seg button[aria-pressed=true]{background:#fff;color:#17181b}
+#name{font-size:clamp(48px,10vw,96px);margin-top:clamp(18px,4vw,40px);max-width:11ch;overflow-wrap:anywhere;text-shadow:0 2px 22px #0004}
+#score{font-weight:500;margin-top:6px;text-shadow:0 1px 8px #0006}
+.hero .row{margin-top:16px}.glass{background:#fff;border:0;color:#17181b}
+</style>
+<header class="hero"><svg id="sky" viewBox="0 0 1200 430" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg>
+<div class="wrap"><div class="bar"><span class="big brand">Citymarks</span><nav class="seg" id="views" aria-label="Views"><button type="button" data-v="card">Card</button><button type="button" data-v="map">My map</button><button type="button" data-v="crew">Together</button></nav></div>
+<h1 id="name">City</h1><p id="score" role="status"></p>
+<div class="row"><button class="glass" id="openfind" type="button"><svg class="i"><use href="#s"/></svg>Find a city</button><button class="glass" id="loc" type="button"><svg class="i"><use href="#pin"/></svg>Near me</button></div></div></header>
+<style>
+.lift{position:relative;margin-top:-62px;background:var(--paper);border-radius:18px;padding:clamp(12px,2.4vw,24px);box-shadow:0 1px 0 #fff2 inset,0 18px 44px -22px #000a}
+main.wrap{padding-inline:clamp(8px,2vw,16px)}
+#tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}#tabs button{flex:none;border:0;background:none;color:var(--soft);padding:6px 12px}#tabs button[aria-pressed=true]{color:var(--ink);background:var(--bg)}
+#now{background:var(--bg);border-radius:14px;padding:14px;margin-bottom:16px}.nh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}#now h2{font-size:25px}
+#picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}#picks button{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;text-align:left;line-height:1.25;padding:10px 12px}#picks p{grid-column:1/-1}
+@media(max-width:560px){#picks{grid-template-columns:minmax(0,1fr)}#picks button{flex-direction:row;justify-content:space-between;align-items:center;gap:12px}#picks span{text-align:right;flex:none;max-width:48%}}
+.tile.fit::before{content:"";position:absolute;left:calc(50% - 3px);bottom:4px;width:6px;height:6px;border-radius:50%;background:light-dark(#d29200,var(--gold))}
+#ilist{list-style:none;margin:0;padding:0;display:grid;gap:14px}#ilist li{display:grid;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.stage{display:grid;gap:18px}@media(min-width:880px){.stage{grid-template-columns:minmax(0,1fr) 270px;align-items:start}}
+.bwrap{position:relative}
+#board{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:clamp(4px,.9vw,8px)}
+.tile{position:relative;aspect-ratio:1;min-height:0;padding:4px;border:1px solid var(--line);border-radius:clamp(7px,1.4vw,12px);background:var(--bg);font:600 clamp(15px,2.700vw,23px)/1.06 "Barlow Condensed","Arial Narrow",sans-serif;overflow:hidden;overflow-wrap:break-word;text-align:center;transition:transform .15s,background .25s}
+[data-n="3"] .tile{font-size:clamp(18px,3.600vw,29px)}[data-n="5"] .tile{font-size:clamp(13px,2.100vw,18px);line-height:1.02;padding:2px;font-weight:500}
+@media(hover:hover){.tile:hover{transform:translateY(-2px)}}
+.tile>span{position:relative;display:block;width:100%}
+.tile.done{background:var(--h);border-color:var(--h);color:#fff}
+.tile.done::after{content:"";position:absolute;right:7px;top:5px;width:6px;height:11px;border:solid var(--gold);border-width:0 2.500px 2.500px 0;transform:rotate(42deg)}
+.tile.line{box-shadow:0 0 0 3px var(--gold)}.tile.hot{background:var(--gold);color:#17181b}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tile.pic>span{text-shadow:0 1px 5px #000,0 0 2px #000}.tile.pic img{filter:brightness(.62)}
+#stamp{position:absolute;inset:0;margin:auto;width:58%;aspect-ratio:1;border:5px double var(--gold);border-radius:50%;display:grid;place-items:center;align-content:center;text-align:center;transform:rotate(-14deg);pointer-events:none;color:var(--gold);background:#0d0d10d9;font-size:clamp(28px,6vw,50px);animation:st .5s cubic-bezier(.2,1.600,.4,1)}#stamp small{font:500 15px Barlow,sans-serif;color:#fff}
+@keyframes st{from{transform:rotate(-30deg) scale(2.200);opacity:0}}
+aside{display:grid;gap:14px;align-content:start}aside label{font-weight:600;display:grid;gap:5px}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border:0;padding:0;margin:0}.sizes legend{font-weight:600;padding:0 0 5px}.sizes button{flex-direction:column;gap:0;padding:6px 4px;line-height:1.25}.sizes small{font-weight:400;font-size:13px}.sizes [aria-pressed=true]{background:var(--h);border-color:var(--h);color:#fff}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.acts .w{grid-column:1/-1}
+#msg{min-height:24px;margin-top:10px}
+</style>
+<main class="wrap"><div class="lift">
+<section id="v-card"><div id="tabs" aria-label="Cities"></div>
+<div id="now"><div class="nh"><div><h2 id="nowt"></h2><p id="nowd" class="small soft"></p></div><div class="row"><button id="fresh" type="button" hidden></button><button id="ask" type="button" hidden>Ask Claude for now</button></div></div><div id="picks"></div></div>
+<div class="stage"><div><div class="bwrap"><div id="board"></div><div id="stamp" class="big" hidden>Full card<small id="stampd"></small></div></div><p id="msg" role="status"></p></div>
+<aside><button class="main" id="dice" type="button"><svg class="i"><use href="#die"/></svg>Surprise me</button>
+<label id="themew">Theme<select id="theme"></select></label>
+<fieldset class="sizes" id="sizes"><legend>Card size</legend><button type="button" data-s="3">3 × 3<small>Day trip</small></button><button type="button" data-s="4">4 × 4<small>Weekend</small></button><button type="button" data-s="5">5 × 5<small>Long stay</small></button></fieldset>
+<div id="local" hidden><p class="small soft" id="lnote" style="margin-bottom:6px"></p><button id="make" type="button" style="width:100%" hidden>Make it local with Claude</button></div>
+<div class="acts"><button id="share" type="button" class="w"><svg class="i"><use href="#up"/></svg>Save as picture</button><button id="copy" type="button">Copy list</button><button id="mix" type="button">Shuffle</button><button id="clear" type="button">Clear</button><button id="drop" type="button">Remove</button><button id="crewgo" type="button" class="w" hidden>Play this card together</button></div></aside></div></section>
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stats b{display:block;font:400 clamp(30px,6vw,46px)/1 "DM Serif Display",Georgia,serif;color:var(--key)}.stats span{font-size:14px;color:var(--soft)}
+#world{display:block;width:100%;aspect-ratio:2/1;background:var(--h);border-radius:12px}#world path{fill:#ffffff2e;stroke:none}#world circle{cursor:pointer}
+.zoom{margin:10px 0 22px}.zoom [aria-pressed=true]{background:var(--h);color:#fff}
+.list{list-style:none;margin:10px 0 24px;padding:0}.list button{width:100%;justify-content:flex-start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 4px;gap:14px;background:none}.list .m{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.list .m i{display:block;height:100%;background:var(--gold)}.list .t{width:34%;text-align:left}.list .r{font-weight:500;font-size:14px;color:var(--soft);width:84px;text-align:right}
+#diary{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px;margin-top:12px}#diary article{border:1px solid var(--line);border-radius:12px;overflow:hidden}#diary img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}#diary div{padding:12px}#diary b{display:block;line-height:1.25}.stars{color:light-dark(#a06b00,var(--gold));letter-spacing:2px}
+</style>
+<section id="v-map" hidden><h2>Everywhere you have played</h2><div class="stats" id="stats"></div>
+<svg id="world" role="img" aria-label="World map of your cities"></svg><div class="row zoom" id="zoom"></div>
+<h2>Your cities</h2><ul class="list" id="mine"></ul><h2>Travel diary</h2><p class="soft" id="nodiary">Tick a square and add a photo, note or rating. It appears here.</p><div id="diary"></div></section>
+<style>
+#games{display:grid;gap:14px;margin-top:14px}.game{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}.game h3{margin:0;font:400 24px "DM Serif Display",Georgia,serif}.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.pl .m{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pl i{display:block;height:100%;background:var(--h)}
+</style>
+<section id="v-crew" hidden><h2>Same card, first to bingo wins</h2><p id="crewnote" class="soft" style="margin:8px 0 14px;max-width:64ch"></p>
+<div id="crewon" hidden><label for="nick" style="font-weight:600">Your name in games</label><input id="nick" maxlength="24" autocomplete="off" style="max-width:300px;display:block;margin:5px 0 12px"><button class="main" id="crewnew" type="button">Start a game</button><div id="games"></div></div></section>
+</div></main>
+<footer class="wrap small soft" style="padding-block:20px 36px">City list from <a style="color:inherit" href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, CC BY 4.0. Map from Natural Earth. Check opening times before you go.</footer>
+<style>
+dialog{width:min(520px,calc(100% - 24px));max-height:88vh;border:0;border-radius:18px;padding:20px;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px #000a}dialog::backdrop{background:#0b0b0dab}
+dialog .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}dialog h2{overflow-wrap:anywhere}
+.g{display:grid;gap:12px}.g label{font-weight:600}
+#res{list-style:none;margin:0;padding:0;max-height:40vh;overflow-y:auto}#res button{width:100%;border:0;background:none;justify-content:space-between;text-align:left;font-weight:500;padding:8px 6px}#res button:hover{background:var(--bg)}#res span:last-child{flex:none;font-size:14px;color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#rate{display:flex}#rate button{border:0;background:none;padding:4px;width:44px;font-size:28px;line-height:1;color:var(--line)}#rate button.on{color:light-dark(#d29200,var(--gold))}
+#photo{width:100%;max-height:260px;object-fit:cover;border-radius:12px;display:block}
+.file{position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.file:focus-within{outline:3px solid var(--gold)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+#cheer{position:fixed;left:50%;top:34%;translate:-50% -50%;z-index:10;background:var(--gold);color:#17181b;padding:14px 34px 18px;border-radius:14px;font-size:clamp(48px,11vw,92px);pointer-events:none;box-shadow:0 20px 60px #0008;animation:ch 2.200s both}@keyframes ch{0%{scale:.3;opacity:0}14%{scale:1.080;opacity:1}22%,82%{scale:1;opacity:1}100%{opacity:0}}
+</style>
+<dialog id="find" aria-labelledby="ft"><div class="top"><h2 id="ft">Where to?</h2><button type="button" data-x>Close</button></div><div class="g">
+<input id="city" type="search" maxlength="60" placeholder="Search any city" aria-label="Search any city" autocomplete="off">
+<div id="near" hidden><p id="nearnote" class="small soft" style="margin-bottom:6px">Live location is blocked for pages inside Claude. Paste a Google Maps link or coordinates to search around that spot.</p><form id="nform" class="two"><input id="spot" placeholder="52.52, 13.40" aria-label="Google Maps link or coordinates" autocomplete="off"><button>Search</button></form></div>
+<select id="land" aria-label="Country"><option value="">All countries</option></select><p id="fmsg" class="small soft" role="status"></p><ul id="res"></ul><button id="more" type="button" hidden>Show more</button></div></dialog>
+<dialog id="sheet" aria-labelledby="tt"><div class="top"><h2 id="tt"></h2><button type="button" data-x>Close</button></div><div class="g">
+<p id="tdate" class="small soft"></p><img id="photo" alt="Your photo" hidden>
+<div class="row"><button class="main" id="tick" type="button">Mark as done</button><a class="btn" id="maps" target="_blank" rel="noopener"><svg class="i"><use href="#pin"/></svg>Open in Maps</a></div>
+<div id="memo" class="g"><div><b>Your rating</b><div id="rate" role="group" aria-label="Rating"></div></div>
+<label>Note<textarea id="note" rows="3" maxlength="600" placeholder="What do you want to remember?"></textarea></label>
+<div id="photow" class="row"><label class="btn file"><span id="plabel">Add a photo</span><input id="pfile" type="file" accept="image/*"></label><button id="pdel" type="button" hidden>Delete photo</button></div><p id="pmsg" class="small soft" role="status"></p></div>
+<form id="edit" class="two"><input id="etext" maxlength="48" aria-label="Square text" autocomplete="off"><button>Change text</button></form></div></dialog>
+<dialog id="ideas" aria-labelledby="ideat"><div class="top"><h2 id="ideat"></h2><button type="button" data-x>Close</button></div><div class="g"><p id="imsg" class="small soft" role="status"></p><ul id="ilist"></ul></div></dialog>
+<canvas id="fx" hidden></canvas><div id="cheer" class="big" role="status" hidden>Bingo!</div>
+<script src="tz.js"></script><script src="data.js"></script><script src="now.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,1 +1,41 @@
 # Citymarks
+
+A travel bingo card for any city. Tick off things to see, eat and do, with suggestions that suit the month, the local time and the sunset.
+
+## Features
+
+- 50 cities with ready-made cards and seasonal squares
+- Search over 130,000 cities, or find places near you
+- 3 × 3, 4 × 4 and 5 × 5 cards, with themes such as food, rainy day and date night
+- Photos, notes and ratings, collected in a travel diary
+- A world map of the cities you have played
+- Save a card as a picture
+- Installs on your phone and works offline
+
+## Run it
+
+There is nothing to build. Serve the folder with any web server:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+To publish it, turn on GitHub Pages for the main branch, root folder.
+
+## Privacy
+
+Progress, notes and photos stay in your browser. Location is used only when you tap "Near me", and it is not sent anywhere. The page loads its fonts from Google Fonts. "Open in Maps" opens Google Maps.
+
+## Good to know
+
+- Suggestions use typical hours and seasons, not live opening times. Check before you go.
+- Playing together and cards written by Claude work only in the Claude version.
+- After changing any file, raise the version in `sw.js` so installed copies update.
+
+## Credits
+
+- City data: [GeoNames](https://www.geonames.org/), CC BY 4.0, via [all-the-cities](https://www.npmjs.com/package/all-the-cities) (MIT), shortened and reformatted
+- Map: [Natural Earth](https://www.naturalearthdata.com/), public domain, via [world-atlas](https://github.com/topojson/world-atlas) (ISC)
+- Time zones: [tz-lookup](https://www.npmjs.com/package/tz-lookup), CC0
