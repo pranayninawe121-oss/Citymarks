@@ -216,5 +216,5 @@ async function boot(){if(window.claude?.use){say('Loading your saved cards…');
 boot();
 const use=(n,f)=>window.claude?.use?.(n).then(x=>{if(x)return f(x)}).catch(()=>{});
 use('sample',async s=>{sample=s;try{web=!!(await s.limits()).webSearch}catch{}draw()});use('assets',a=>{assets=a});use('downloads',d=>{dl=d});
-if(alone&&'serviceWorker'in navigator&&/^http/.test(location.protocol)&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(alone&&'serviceWorker'in navigator&&/^http/.test(location.protocol)&&document.querySelector('link[rel=manifest]')){const had=!!navigator.serviceWorker.controller,t0=Date.now();navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&Date.now()-t0<20000&&!document.querySelector('dialog[open]')&&!busy)location.reload()});navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }

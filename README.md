@@ -33,7 +33,7 @@ Progress, notes and photos stay in your browser. Location is used only when you 
 
 - Suggestions use typical hours and seasons, not live opening times. Named restaurants and shops can close, so check before you go.
 - Playing together and cards written by Claude work only in the Claude version.
-- After changing any file, raise the version in `sw.js` so installed copies update.
+- The app loads the newest files when online and a saved copy when offline.
 
 ## Credits
 
