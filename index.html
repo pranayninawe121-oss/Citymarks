@@ -50,7 +50,7 @@ main.wrap{padding-inline:clamp(8px,2vw,16px)}
 .tile{position:relative;aspect-ratio:1;min-height:0;padding:4px;border:1px solid var(--line);border-radius:clamp(7px,1.4vw,12px);background:var(--bg);font:600 clamp(15px,2.700vw,23px)/1.06 "Barlow Condensed","Arial Narrow",sans-serif;overflow:hidden;overflow-wrap:break-word;text-align:center;transition:transform .15s,background .25s}
 [data-n="3"] .tile{font-size:clamp(18px,3.600vw,29px)}[data-n="5"] .tile{font-size:clamp(13px,2.100vw,18px);line-height:1.02;padding:2px;font-weight:500}
 @media(hover:hover){.tile:hover{transform:translateY(-2px)}}
-.tile>span{position:relative;display:block;width:100%}.tile small{display:none;font:500 13px/1.1 Barlow,system-ui,sans-serif;margin-top:4px;opacity:.82}@media(min-width:680px){.tile small{display:block}[data-n="5"] .tile small{display:none}}[data-n="3"] .tile small{display:block}
+.tile>span{position:relative;display:block;width:100%}.tile small{display:none;font:500 13px/1.1 Barlow,system-ui,sans-serif;margin-top:4px;opacity:.82}@media(min-width:680px){.tile small{display:block}[data-n="5"] .tile small{display:none}}[data-n="3"] .tile small,.tile small.k{display:block}.tile small.k{font:500 14px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin-top:2px}.tile small.k~small{margin-top:1px}
 
 .tile.done{background:var(--h);border-color:var(--h);color:#fff}
 .tile.done::after{content:"";position:absolute;right:7px;top:5px;width:6px;height:11px;border:solid var(--gold);border-width:0 2.500px 2.500px 0;transform:rotate(42deg)}

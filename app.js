@@ -28,9 +28,10 @@ const where=(x,k)=>x.v||CARDS[isGame(k)?saved[k]?.from||'':base(k)]?.v?.[plain(x
 const score=c=>{const n=c.size,on=c.tiles.slice(0,n*n).map(x=>!!x.d),hit=lines(n).filter(l=>l.every(i=>on[i]));return{n:on.filter(Boolean).length,all:n*n,on,hit}};
 const hue=k=>{const b=isGame(k)?(saved[k]?.from||k):base(k);return CARDS[b]?.h||HUES[[...b].reduce((a,x)=>(a*31+x.charCodeAt(0))>>>0,7)%8]};
 /* skyline */
-function sky(k){const b=isGame(k)?(saved[k]?.from||k):base(k);let s=[...b].reduce((a,x)=>(a*33+x.charCodeAt(0))>>>0,5381);const R=(a,z)=>{s=(s*1664525+1013904223)>>>0;return a+(z-a)*s/4294967296};
+const SK={};function sky(k){const b=isGame(k)?(saved[k]?.from||k):base(k);let s=[...b].reduce((a,x)=>(a*33+x.charCodeAt(0))>>>0,5381);const R=(a,z)=>{s=(s*1664525+1013904223)>>>0;return a+(z-a)*s/4294967296};
   const layer=(lo,hi,w1,w2,win)=>{let p='',w='',x=-10;while(x<1210){const w0=R(w1,w2),h=R(lo,hi),y=430-h,r=R(0,1);p+=`M${x|0} 430V${y|0}`+(r<.2?`l${w0/2|0} ${-R(14,40)|0}l${w0/2|0} ${0}`:'')+`H${(x+w0)|0}V430z`;if(win)for(let i=x+8;i<x+w0-9;i+=13)for(let j=y+12;j<420;j+=17)if(R(0,1)<.3)w+=`M${i|0} ${j|0}h5v7h-5z`;x+=w0+R(0,win?16:4)}return[p,w]};
   const f=layer(90,190,46,96),m=layer(60,140,40,84),n=layer(34,96,46,100,true),a=CARDS[b]?.a,sx=R(1070,1120)|0,sy=R(118,140)|0;
+  Object.assign(SK,{k,f:f[0],m:m[0],n:n[0],w:n[1],a:a||'',sx,sy});
   $('sky').innerHTML=`<defs><linearGradient id="g" x2="0" y2="1"><stop style="stop-color:color-mix(in oklab,var(--h) 62%,#05060a)"/><stop offset=".62" style="stop-color:var(--h)"/><stop offset="1" style="stop-color:color-mix(in oklab,var(--h) 52%,#ffb48a)"/></linearGradient></defs><rect width="1200" height="430" fill="url(#g)"/><circle cx="${sx}" cy="${sy}" r="92" fill="#ffd9a0" opacity=".12"/><circle cx="${sx}" cy="${sy}" r="52" fill="#ffdfae" opacity=".94"/><path d="${f[0]}" style="fill:color-mix(in oklab,var(--h) 74%,#ffb99a)" opacity=".5"/><path d="${m[0]}" style="fill:color-mix(in oklab,var(--h) 78%,#000)" opacity=".7"/>`+(a?`<g transform="translate(852 160) scale(1.6 2.15)" fill="#fff3e2"><style>#sky .c{fill:#f0b93a}</style>${a}</g>`:'')+`<path d="${n[0]}" style="fill:color-mix(in oklab,var(--h) 40%,#05060a)"/><path d="${n[1]}" fill="#ffd88a" opacity=".75"/>`}
 /* photos */
 const urls={};let idb=null;const local=()=>idb||=new Promise((r,j)=>{const q=indexedDB.open('citybingo',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
@@ -52,7 +53,7 @@ function draw(){const c=get(cur),s=score(c),lit=new Set(s.hit.flat()),B=$('board
   B.style.setProperty('--n',c.size);B.dataset.n=c.size;
   while(B.children.length>s.all)B.lastChild.remove();
   while(B.children.length<s.all){const i=B.children.length,t=el('button');t.type='button';t.append(el('span'));t.onclick=()=>sheet(i);B.append(t)}
-  c.tiles.slice(0,s.all).forEach((x,i)=>{const t=B.children[i];t.className='tile'+(x.d?' done':'')+(lit.has(i)?' line':'')+(x.p&&x.d?' pic':'')+(fit.has(i)?' fit':'');t.lastChild.replaceChildren(soft(x.t),...(spotOf(x,cur)?[el('small','',spotOf(x,cur).split(',')[0])]:[]));t.disabled=!ready;t.setAttribute('aria-label',full(x,cur)+(x.d?', done':''));
+  c.tiles.slice(0,s.all).forEach((x,i)=>{const t=B.children[i];t.className='tile'+(x.d?' done':'')+(lit.has(i)?' line':'')+(x.p&&x.d?' pic':'')+(fit.has(i)?' fit':'');t.lastChild.replaceChildren(soft(x.t),...(x.k?[el('small','k',x.k)]:[]),...(spotOf(x,cur)?[el('small','',spotOf(x,cur).split(',')[0])]:[]));t.disabled=!ready;t.setAttribute('aria-label',full(x,cur)+(x.d?', done':''));
     const p=x.d?x.p||'':'';if((t.dataset.p||'')!==p){t.dataset.p=p;t.querySelector('img')?.remove();if(p)purl(p).then(u=>{if(u&&t.dataset.p===p&&!t.querySelector('img')){const m=el('img');m.alt='';m.src=u;m.onerror=()=>m.remove();t.prepend(m)}})}});
   squeeze();$('stamp').hidden=s.n<s.all||!!draw.nostamp;if(s.n===s.all)$('stampd').textContent=new Date(Math.max(...c.tiles.slice(0,s.all).map(x=>x.d))).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   ['dice','mix','clear','drop','make','theme','share','crewgo','ask','fresh'].forEach(i=>$(i).disabled=!ready||busy);
@@ -79,8 +80,8 @@ function open(k){cur=k;draw.nostamp=false;say('');draw();store.put();$('tabs').s
 const tried=new Set();let looking='';
 async function real(k,again){if(!alone||!ready||isGame(k)||looking===k)return;const c0=get(k);if(!again&&(c0.gen!==true||tried.has(k)))return;tried.add(k);looking=k;draw();
   try{let ll=c0.ll;if(!ll){ll=await OSM.spot(c0.name);if(!ll)throw 0;if(place?.b===base(k))place.ll=ll}
-    const els=await OSM.load(base(k),ll,c0.cc),kk=clock(ll),T=OSM.pick(els,theme(k),kk,kk.ym+k,c0.name),c=get(k);if(T.length<6)throw 0;
-    const keep=y=>y.d||y.u,nx=T.filter(x=>!c.tiles.some(y=>keep(y)&&plain(y.t)===x.t)),n={...c,ll,osm:true,mo:kk.ym,tiles:c.tiles.map(y=>keep(y)?y:nx.shift()||y)};if(!saved[k]&&T.length<16)n.size=3;delete n.gen;delete n.ai;saved[k]=n;push(k);if(cur===k)say('Real places from travellers’ guides and open maps. Check that they are open before you go.')}
+    const els=await OSM.load(base(k),ll,c0.cc),kk=clock(ll),fresh=again&&c0.osm&&c0.mo===kk.ym,T=OSM.pick(els,theme(k),kk,kk.ym+k+(fresh?Date.now():''),c0.name,fresh?c0.tiles.slice(0,c0.size**2).filter(y=>!y.d&&!y.u).map(y=>plain(y.t)):[]),c=get(k);if(T.length<6)throw 0;
+    const keep=y=>y.d||y.u,nx=T.filter(x=>!c.tiles.some(y=>keep(y)&&plain(y.t)===x.t)),n={...c,ll,osm:true,mo:kk.ym,tiles:c.tiles.map(y=>keep(y)?y:nx.shift()||y)};if(!saved[k]&&T.length<16)n.size=3;delete n.gen;delete n.ai;saved[k]=n;push(k);if(cur===k)say(fresh?'New places. Finished squares and your own ideas stayed.':'Real places from travellers’ guides and open maps. Check that they are open before you go.')}
   catch{if(cur===k)say(navigator.onLine===false?'You are offline. Real places load when you are back online.':'Real places could not be loaded right now. Tap “Find real places” to try again.')}
   looking='';draw()}
 function show(v){view=v;for(const x of ['card','map','crew'])$('v-'+x).hidden=x!==v;for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(v==='map')atlas();if(v==='crew')crew()}
@@ -121,14 +122,17 @@ function party(full){const c=$('cheer');c.textContent=full?'Full card!':'Bingo!'
 /* picture */
 const mixc=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),x=h(a),y=h(b);return'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join()+')'};
 function picture(){const c=get(cur),s=score(c),h=hue(cur),W=1080,H=1350,v=document.createElement('canvas');v.width=W;v.height=H;const x=v.getContext('2d'),n=c.size;
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,mixc(h,'#05060a',.42));g.addColorStop(.35,h);g.addColorStop(1,mixc(h,'#05060a',.3));x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='#ffdfae';x.beginPath();x.arc(930,130,62,0,7);x.fill();
-  let f=128;x.fillStyle='#fff';x.textBaseline='alphabetic';do{x.font=f+'px "DM Serif Display",Georgia,serif';f-=4}while(x.measureText(c.name).width>780&&f>44);x.fillText(c.name,60,170);
-  x.font='500 34px Barlow,sans-serif';x.fillText(s.n+' of '+s.all+' done'+(s.hit.length?', '+s.hit.length+(s.hit.length>1?' bingos':' bingo'):''),60,232);
-  const gap=12,sz=(W-120-gap*(n-1))/n,lit=new Set(s.hit.flat()),rr=(a,b,w)=>{x.beginPath();x.roundRect(a,b,w,w,18)};
-  c.tiles.slice(0,s.all).forEach((t,i)=>{const a=60+(i%n)*(sz+gap),b=290+Math.floor(i/n)*(sz+gap);x.fillStyle=t.d?'#f0b93a':'#ffffff1f';rr(a,b,sz);x.fill();if(lit.has(i)){x.lineWidth=6;x.strokeStyle='#fff';x.stroke()}
-    x.fillStyle=t.d?'#17181b':'#fff';let p=n===3?46:n===4?36:29,L;for(;;){x.font='600 '+p+'px "Barlow Condensed","Arial Narrow",sans-serif';L=[];let l='';for(const w of plain(t.t).split(' ')){const q=l?l+' '+w:w;if(l&&x.measureText(q).width>sz-20){L.push(l);l=w}else l=q}L.push(l);if(p<=18||(L.length*p*1.08<sz-16&&L.every(q=>x.measureText(q).width<=sz-16)))break;p-=2}
-    x.textAlign='center';L.forEach((q,j)=>x.fillText(q,a+sz/2,b+sz/2+(j-(L.length-1)/2)*p*1.08+p*.34));x.textAlign='left'});
-  x.fillStyle='#fff';x.font='36px "DM Serif Display",Georgia,serif';x.fillText('Citymarks',60,H-34);return new Promise(r=>v.toBlob(r,'image/png'))}
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,mixc(h,'#05060a',.42));g.addColorStop(.35,h);g.addColorStop(1,mixc(h,'#05060a',.3));x.fillStyle=g;x.fillRect(0,0,W,H);if(SK.k!==cur)sky(cur);
+  const paint=(d,c,al=1)=>{x.globalAlpha=al;x.fillStyle=c;x.fill(typeof d==='string'?new Path2D(d):d);x.globalAlpha=1},T0=400;x.save();x.beginPath();x.rect(0,0,W,T0);x.clip();x.translate(0,T0-387);x.scale(.9,.9);const moon=r=>{const p=new Path2D;p.arc(SK.sx-20,SK.sy-20,r,0,7);return p};paint(moon(92),'#ffd9a0',.14);paint(moon(54),'#ffdfae',.95);paint(SK.f,mixc(h,'#ffb99a',.26),.45);paint(SK.m,mixc(h,'#05060a',.22),.7);
+  if(SK.a){x.save();x.translate(852,160);x.scale(1.6,2.15);for(const e of new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+SK.a+'</svg>','image/svg+xml').documentElement.children){const c=e.getAttribute('class')==='c'?'#f0b93a':'#fff3e2';if(e.tagName==='circle'){const p=new Path2D;p.arc(+e.getAttribute('cx'),+e.getAttribute('cy'),+e.getAttribute('r'),0,7);paint(p,c)}else{x.fillStyle=c;x.fill(new Path2D(e.getAttribute('d')),e.getAttribute('fill-rule')||'nonzero')}}x.restore()}
+  paint(SK.n,mixc(h,'#05060a',.62));paint(SK.w,'#ffd88a',.75);x.restore();x.fillStyle=mixc(h,'#05060a',.62);x.fillRect(0,T0,W,H-T0);
+  let f=128;x.fillStyle='#fff';x.textBaseline='alphabetic';do{x.font=f+'px "DM Serif Display",Georgia,serif';f-=4}while(x.measureText(c.name).width>780&&f>44);x.shadowColor='#0008';x.shadowBlur=18;x.fillText(c.name,60,158);
+  x.font='500 34px Barlow,sans-serif';x.fillText(s.n?s.n+' of '+s.all+' done'+(s.hit.length?', '+s.hit.length+(s.hit.length>1?' bingos':' bingo'):''):s.all+' things to do',60,212);x.shadowBlur=0;x.shadowColor='transparent';
+  const gap=12,L0=90,Y0=346,sz=(W-L0*2-gap*(n-1))/n,lit=new Set(s.hit.flat()),rr=(a,b,w)=>{x.beginPath();x.roundRect(a,b,w,w,18)};
+  c.tiles.slice(0,s.all).forEach((t,i)=>{const v=where(t,cur),sub=t.k||(v&&spotOf(t,cur)===v?v.split(',')[0]:'');const a=L0+(i%n)*(sz+gap),b=Y0+Math.floor(i/n)*(sz+gap);x.fillStyle=t.d?'#f0b93a':mixc(h,'#ffffff',.1);rr(a,b,sz);x.fill();if(lit.has(i)){x.lineWidth=6;x.strokeStyle='#fff';x.stroke()}
+    x.fillStyle=t.d?'#17181b':'#fff';let p=n===3?46:n===4?36:29,L;for(;;){x.font='600 '+p+'px "Barlow Condensed","Arial Narrow",sans-serif';L=[];let l='';for(const w of plain(t.t).split(' ')){const q=l?l+' '+w:w;if(l&&x.measureText(q).width>sz-20){L.push(l);l=w}else l=q}L.push(l);if(p<=18||((L.length+(sub?1:0))*p*1.08<sz-16&&L.every(q=>x.measureText(q).width<=sz-16)))break;p-=2}
+    x.textAlign='center';const up=sub?p*.42:0;L.forEach((q,j)=>x.fillText(q,a+sz/2,b+sz/2-up+(j-(L.length-1)/2)*p*1.08+p*.34));if(sub){x.globalAlpha=.78;let z=Math.max(18,Math.round(p*.68));do x.font='500 '+z+'px Barlow,sans-serif';while(x.measureText(sub).width>sz-14&&--z>13);x.fillText(sub,a+sz/2,b+sz/2-up+((L.length-1)/2)*p*1.08+p*1.3);x.globalAlpha=1}x.textAlign='left'});
+  x.fillStyle='#fff';x.font='36px "DM Serif Display",Georgia,serif';x.fillText('Citymarks',L0,H-34);return new Promise(r=>v.toBlob(r,'image/png'))}
 $('share').onclick=async()=>{try{await document.fonts.ready;const b=await picture(),name=key(get(cur).name)+'-citymarks.png';
   if(dl){await dl.save({filename:name,data:b});say('Picture saved.');return}
   if(!alone){say('Saving pictures is not available in this view.');return}
