@@ -70,7 +70,7 @@ aside{display:grid;gap:14px;align-content:start}aside label{font-weight:600;disp
 <aside><button class="main" id="dice" type="button"><svg class="i"><use href="#die"/></svg>Surprise me</button>
 <label id="themew">Theme<select id="theme"></select></label>
 <fieldset class="sizes" id="sizes"><legend>Card size</legend><button type="button" data-s="3">3 × 3<small>Day trip</small></button><button type="button" data-s="4">4 × 4<small>Weekend</small></button><button type="button" data-s="5">5 × 5<small>Long stay</small></button></fieldset>
-<div id="local" hidden><p class="small soft" id="lnote" style="margin-bottom:6px"></p><button id="make" type="button" style="width:100%" hidden>Make it local with Claude</button></div>
+<div id="local" hidden><p class="small soft" id="lnote" style="margin-bottom:6px"></p><button id="find2" type="button" class="main" style="width:100%" hidden></button><button id="make" type="button" style="width:100%" hidden>Make it local with Claude</button></div>
 <div class="acts"><button id="share" type="button" class="w"><svg class="i"><use href="#up"/></svg>Save as picture</button><button id="copy" type="button">Copy list</button><button id="mix" type="button">Shuffle</button><button id="clear" type="button">Clear</button><button id="drop" type="button">Remove</button><button id="crewgo" type="button" class="w" hidden>Play this card together</button></div></aside></div></section>
 <style>
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stats b{display:block;font:400 clamp(30px,6vw,46px)/1 "DM Serif Display",Georgia,serif;color:var(--key)}.stats span{font-size:14px;color:var(--soft)}
@@ -88,7 +88,7 @@ aside{display:grid;gap:14px;align-content:start}aside label{font-weight:600;disp
 <section id="v-crew" hidden><h2>Same card, first to bingo wins</h2><p id="crewnote" class="soft" style="margin:8px 0 14px;max-width:64ch"></p>
 <div id="crewon" hidden><label for="nick" style="font-weight:600">Your name in games</label><input id="nick" maxlength="24" autocomplete="off" style="max-width:300px;display:block;margin:5px 0 12px"><button class="main" id="crewnew" type="button">Start a game</button><div id="games"></div></div></section>
 </div></main>
-<footer class="wrap small soft" style="padding-block:20px 36px">City list from <a style="color:inherit" href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, CC BY 4.0. Map from Natural Earth. Places can close or change hours, so check before you go.</footer>
+<footer class="wrap small soft" style="padding-block:20px 36px">City list from <a style="color:inherit" href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, CC BY 4.0. Places in other cities © <a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Map from Natural Earth. Places can close or change hours, so check before you go.</footer>
 <style>
 dialog{width:min(520px,calc(100% - 24px));max-height:88vh;border:0;border-radius:18px;padding:20px;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px #000a}dialog::backdrop{background:#0b0b0dab}
 dialog .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}dialog h2{overflow-wrap:anywhere}
@@ -106,7 +106,7 @@ dialog .top{display:flex;justify-content:space-between;gap:12px;align-items:flex
 <div id="near" hidden><p id="nearnote" class="small soft" style="margin-bottom:6px">Live location is blocked for pages inside Claude. Paste a Google Maps link or coordinates to search around that spot.</p><form id="nform" class="two"><input id="spot" placeholder="52.52, 13.40" aria-label="Google Maps link or coordinates" autocomplete="off"><button>Search</button></form></div>
 <select id="land" aria-label="Country"><option value="">All countries</option></select><p id="fmsg" class="small soft" role="status"></p><ul id="res"></ul><button id="more" type="button" hidden>Show more</button></div></dialog>
 <dialog id="sheet" aria-labelledby="tt"><div class="top"><h2 id="tt"></h2><button type="button" data-x>Close</button></div><div class="g">
-<p id="twhere" style="font-size:19px;font-weight:600" hidden></p><p id="tdate" class="small soft"></p><img id="photo" alt="Your photo" hidden>
+<p id="twhere" style="font-size:19px;font-weight:600" hidden></p><p id="tdate" class="small soft"></p><p id="thours" class="small soft" hidden></p><img id="photo" alt="Your photo" hidden>
 <div class="row"><button class="main" id="tick" type="button">Mark as done</button><a class="btn" id="maps" target="_blank" rel="noopener"><svg class="i"><use href="#pin"/></svg>Open in Maps</a></div>
 <div id="memo" class="g"><div><b>Your rating</b><div id="rate" role="group" aria-label="Rating"></div></div>
 <label>Note<textarea id="note" rows="3" maxlength="600" placeholder="What do you want to remember?"></textarea></label>
@@ -114,5 +114,5 @@ dialog .top{display:flex;justify-content:space-between;gap:12px;align-items:flex
 <form id="edit" class="two"><input id="etext" maxlength="48" aria-label="Square text" autocomplete="off"><button>Change text</button></form></div></dialog>
 <dialog id="ideas" aria-labelledby="ideat"><div class="top"><h2 id="ideat"></h2><button type="button" data-x>Close</button></div><div class="g"><p id="imsg" class="small soft" role="status"></p><ul id="ilist"></ul></div></dialog>
 <canvas id="fx" hidden></canvas><div id="cheer" class="big" role="status" hidden>Bingo!</div>
-<script src="tz.js"></script><script src="data.js"></script><script src="now.js"></script><script src="app.js"></script>
+<script src="tz.js"></script><script src="data.js"></script><script src="now.js"></script><script src="osm.js"></script><script src="app.js"></script>
 </body></html>

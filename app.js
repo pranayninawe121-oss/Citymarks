@@ -54,15 +54,16 @@ function draw(){const c=get(cur),s=score(c),lit=new Set(s.hit.flat()),B=$('board
   while(B.children.length<s.all){const i=B.children.length,t=el('button');t.type='button';t.append(el('span'));t.onclick=()=>sheet(i);B.append(t)}
   c.tiles.slice(0,s.all).forEach((x,i)=>{const t=B.children[i];t.className='tile'+(x.d?' done':'')+(lit.has(i)?' line':'')+(x.p&&x.d?' pic':'')+(fit.has(i)?' fit':'');t.lastChild.replaceChildren(soft(x.t),...(where(x,cur)?[el('small','',where(x,cur).split(',')[0])]:[]));t.disabled=!ready;t.setAttribute('aria-label',full(x,cur)+(x.d?', done':''));
     const p=x.d?x.p||'':'';if((t.dataset.p||'')!==p){t.dataset.p=p;t.querySelector('img')?.remove();if(p)purl(p).then(u=>{if(u&&t.dataset.p===p&&!t.querySelector('img')){const m=el('img');m.alt='';m.src=u;m.onerror=()=>m.remove();t.prepend(m)}})}});
-  $('stamp').hidden=s.n<s.all||!!draw.nostamp;if(s.n===s.all)$('stampd').textContent=new Date(Math.max(...c.tiles.slice(0,s.all).map(x=>x.d))).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  squeeze();$('stamp').hidden=s.n<s.all||!!draw.nostamp;if(s.n===s.all)$('stampd').textContent=new Date(Math.max(...c.tiles.slice(0,s.all).map(x=>x.d))).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   ['dice','mix','clear','drop','make','theme','share','crewgo','ask','fresh'].forEach(i=>$(i).disabled=!ready||busy);
   $('themew').hidden=g;$('sizes').hidden=g;$('mix').hidden=g;$('theme').value=th;$('drop').hidden=!saved[cur];$('drop').textContent=g?'Leave game':'Remove';
   for(const b of $('sizes').querySelectorAll('button')){b.setAttribute('aria-pressed',+b.dataset.s===c.size);b.disabled=!ready}
-  const old=c.ai&&c.mo!==kk.ym&&s.n<s.all;$('local').hidden=g||!(c.gen||old);$('make').hidden=!sample;$('make').textContent='Get '+MN[kk.m-1]+' places with Claude';$('lnote').textContent=old?'This card was made for another month. Your ticks stay.':c.gen==='mix'?'Squares for this theme come first, then other places in season.'+(sample?' Claude can find more for the theme.':''):'These are general ideas. '+(sample?'Claude can find real places here for this month.':'Real places for this city need the Claude version.');
-  $('ask').hidden=!sample||g;$('fresh').hidden=g||!saved[cur]||!CARDS[cur]||c.ai||c.mo===kk.ym||s.n===s.all;$('fresh').textContent='Update for '+MN[kk.m-1];
+  const old=c.ai&&c.mo!==kk.ym&&s.n<s.all;$('local').hidden=g||!(c.gen||old);$('make').hidden=!sample;$('make').textContent='Get '+MN[kk.m-1]+' places with Claude';$('lnote').textContent=old?'This card was made for another month. Your ticks stay.':c.gen==='mix'?'Squares for this theme come first, then other places in season.'+(sample?' Claude can find more for the theme.':''):'These are general ideas. '+(sample?'Claude can find real places here for this month.':'Real places come from OpenStreetMap.');
+  $('ask').hidden=!sample||g;$('fresh').hidden=g||!saved[cur]||!(c.osm&&alone||CARDS[cur]&&!c.ai)||c.mo===kk.ym||s.n===s.all;$('find2').hidden=!alone||c.gen!==true||g;$('find2').disabled=!!looking;$('find2').textContent=looking===cur?'Finding real places…':'Find real places';$('fresh').textContent='Update for '+MN[kk.m-1];
   $('crewgo').hidden=!db||g;
   const ks=[...new Set([g?cur:base(cur),...Object.keys(saved).map(k=>isGame(k)?k:base(k)),'berlin','mumbai','paris','london','rome','tokyo','newyork'])].filter(k=>isGame(k)?saved[k]:info(k)).slice(0,16);
   $('tabs').replaceChildren(...ks.map(k=>{const t=el('button','',isGame(k)?saved[k].name+' game':info(k).name);t.type='button';t.setAttribute('aria-pressed',k===(g?cur:base(cur)));t.onclick=()=>open(k);return t}))}
+const squeeze=()=>{for(const t of $('board').children){t.style.fontSize='';const x=t.lastChild;let f=parseFloat(getComputedStyle(t).fontSize);while(f>12&&(x.offsetHeight>t.clientHeight-6||x.scrollWidth>t.clientWidth-2)){f-=1;t.style.fontSize=f+'px'}}};addEventListener('resize',()=>{clearTimeout(squeeze.t);squeeze.t=setTimeout(squeeze,150)});document.fonts?.ready.then(()=>squeeze());
 let picks=[];
 function moment(c,s,k){const L=c.tiles.slice(0,s.all).map((x,i)=>({x,i,q:feel(x,c,k)})).filter(o=>!o.x.d),at=h=>L.map(o=>({...o,v:suits(o.q,k,h)})).filter(o=>o.v).sort((a,b)=>b.v-a.v||hash(a.x.t+k.d)-hash(b.x.t+k.d)).slice(0,3);
   let P=at(k.h),from=0;if(!P.length)for(let j=1;j<28&&!P.length;j++){const h=Math.ceil(k.h*2)/2+j/2,k2=h>=24?{...k,w:(k.w+1)%7}:k;P=L.map(o=>({...o,v:suits(o.q,k2,h%24)})).filter(o=>o.v).sort((a,b)=>b.v-a.v).slice(0,3);from=h}
@@ -71,9 +72,17 @@ function moment(c,s,k){const L=c.tiles.slice(0,s.all).map((x,i)=>({x,i,q:feel(x,
   const why=o=>o.q.e>0?'Today only':o.q.m?(o.q.m.length===1?'Only in '+months(o.q.m):months(o.q.m)):o.q.s==='light'&&!from?'Daylight until '+hhmm(k.sun.s):o.q.s==='set'?'Sunset at '+hhmm(k.sun.s):SLOTS[o.q.s];
   $('picks').replaceChildren(...P.map(o=>{const b=el('button');b.type='button';b.disabled=!ready;const w=where(o.x,cur),n=el('span','pn');n.append(el('b','',plain(o.x.t)));if(w)n.append(el('span','small',w));b.append(n,el('span','small soft',(from?'From '+hhmm(from)+', ':'')+(from&&!o.q.m?why(o).toLowerCase():why(o))));b.onclick=()=>sheet(o.i);return b}));
   if(!P.length)$('picks').append(el('p','soft',L.length?'Nothing left on this card suits today.':'This card is full.'))}
-$('fresh').onclick=()=>{const m=clk(get(cur));change(c=>{const n=compose(cur,m).filter(x=>!c.tiles.some(y=>(y.d||y.u)&&plain(y.t)===plain(x.t)));c.tiles=c.tiles.map(y=>y.d||y.u?y:n.shift()||y);c.mo=m.ym});say('Updated for '+MN[m.m-1]+'. Finished squares and your own ideas stayed.')};
+$('find2').onclick=()=>real(cur,true);
+$('fresh').onclick=()=>{if(get(cur).osm){real(cur,true);return}const m=clk(get(cur));change(c=>{const n=compose(cur,m).filter(x=>!c.tiles.some(y=>(y.d||y.u)&&plain(y.t)===plain(x.t)));c.tiles=c.tiles.map(y=>y.d||y.u?y:n.shift()||y);c.mo=m.ym});say('Updated for '+MN[m.m-1]+'. Finished squares and your own ideas stayed.')};
 setInterval(()=>{if(!document.hidden&&ready&&!busy&&view==='card'&&!$('sheet').open)draw()},60000);
-function open(k){cur=k;draw.nostamp=false;say('');draw();store.put();$('tabs').scrollLeft=0;show('card')}
+function open(k){cur=k;draw.nostamp=false;say('');draw();store.put();$('tabs').scrollLeft=0;show('card');real(k)}
+const tried=new Set();let looking='';
+async function real(k,again){if(!alone||!ready||isGame(k)||looking===k)return;const c0=get(k);if(!again&&(c0.gen!==true||tried.has(k)))return;tried.add(k);looking=k;draw();
+  try{let ll=c0.ll;if(!ll){ll=await OSM.spot(c0.name);if(!ll)throw 0;if(place?.b===base(k))place.ll=ll}
+    const els=await OSM.load(base(k),ll),kk=clock(ll),T=OSM.pick(els,theme(k),kk,kk.ym+k),c=get(k);if(T.length<6)throw 0;
+    const keep=y=>y.d||y.u,nx=T.filter(x=>!c.tiles.some(y=>keep(y)&&plain(y.t)===x.t)),n={...c,ll,osm:true,mo:kk.ym,tiles:c.tiles.map(y=>keep(y)?y:nx.shift()||y)};if(!saved[k]&&T.length<16)n.size=3;delete n.gen;delete n.ai;saved[k]=n;push(k);if(cur===k)say('Real places from OpenStreetMap. Check opening times before you go.')}
+  catch{if(cur===k)say(navigator.onLine===false?'You are offline. Real places load when you are back online.':'Real places could not be loaded right now. Tap “Find real places” to try again.')}
+  looking='';draw()}
 function show(v){view=v;for(const x of ['card','map','crew'])$('v-'+x).hidden=x!==v;for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(v==='map')atlas();if(v==='crew')crew()}
 $('views').onclick=e=>{const v=e.target.dataset.v;if(v)show(v)};
 $('theme').append(...Object.entries(THEMES).map(([k,t])=>new Option(t[0],k)));
@@ -93,7 +102,7 @@ function sheet(i,lead){ti=i;$('pmsg').textContent='';paint(lead);$('sheet').show
 function paint(lead){const c=get(cur),x=c.tiles[ti];$('tt').textContent=plain(x.t);$('tdate').textContent=x.d?'Done on '+new Date(x.d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):(lead?lead+'. ':'')+(q=>q.e==='e'?'Event in '+months(q.m)+'. Check this year’s dates':q.e>0?'On '+q.e+' '+months(q.m):'Best: '+SLOTS[q.s].toLowerCase()+(q.m?', '+months(q.m):'')+(q.w?', '+(q.w.length>1?'at the weekend':q.w[0]?'on Saturdays':'on Sundays'):''))(feel(x,c,clk(c)));
   $('tick').textContent=x.d?'Undo':'Mark as done';$('tick').className=x.d?'':'main';
   const v=where(x,cur);$('twhere').textContent=v;$('twhere').hidden=!v;const q=(v||plain(x.t))+' '+c.name+(c.cc?' '+land(c.cc):'');$('maps').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
-  $('memo').hidden=!x.d;$('edit').hidden=!!x.d||isGame(cur);$('etext').value=plain(x.t);if(document.activeElement!==$('note'))$('note').value=x.n||'';
+  $('thours').hidden=!x.o;$('thours').textContent=x.o?'Listed hours: '+x.o:'';$('memo').hidden=!x.d;$('edit').hidden=!!x.d||isGame(cur);$('etext').value=plain(x.t);if(document.activeElement!==$('note'))$('note').value=x.n||'';
   $('rate').replaceChildren(...[1,2,3,4,5].map(n=>{const b=el('button',n<=(x.r||0)?'on':'','★');b.type='button';b.setAttribute('aria-label',n+' of 5');b.setAttribute('aria-pressed',n===x.r);b.onclick=()=>{change(c=>{c.tiles[ti].r=x.r===n?0:n});paint()};return b}));
   $('photow').hidden=!(assets||alone);$('plabel').textContent=x.p?'Change photo':'Add a photo';$('pdel').hidden=!x.p;$('photo').hidden=true;const p=x.p;if(p)purl(p).then(u=>{if(u&&get(cur).tiles[ti]?.p===p){$('photo').src=u;$('photo').hidden=false}})}
 $('photo').onerror=()=>$('photo').hidden=true;
@@ -185,7 +194,7 @@ function rows(){const q0=key($('city').value),q=ALIAS[q0]||q0,cc=$('land').value
 function choose(c){let k=CID[c.id];if(!k){k='g'+c.id;if(!saved[k]&&saved[c.k]&&!saved[c.k].cc&&W.find(x=>x.k===c.k)===c)k=c.k;if(!saved[k])place={b:k,name:c.n,cc:c.c,ll:c.y+','+c.x}}$('find').close();open(k);scrollTo({top:0});if(!CARDS[k]&&!saved[k]&&sample&&ready)$('make').click()}
 function item(a,b,f){const li=el('li'),t=el('button');t.type='button';t.append(el('span','',a),el('span','',b));t.onclick=f;li.append(t);return li}
 let run=0;async function list(){const id=++run;if(!W){$('res').replaceChildren();$('more').hidden=true;try{await world()}catch{say('The city list could not load. Please try again.','fmsg');return}if(id!==run)return}
-  const l=rows(),v=$('city').value.trim();say(at?(l.length?'Places near this spot':'No places within 150 km.'):v?(l.length?l.length.toLocaleString('en-GB')+(l.length>1?' matches':' match'):'No match in the list.'):$('land').value?l.length.toLocaleString('en-GB')+' places, biggest first':'Cities with a ready card first.'+(sample?' For the others, Claude finds places for this month, which counts towards your usage.':''),'fmsg');
+  const l=rows(),v=$('city').value.trim();say(at?(l.length?'Places near this spot':'No places within 150 km.'):v?(l.length?l.length.toLocaleString('en-GB')+(l.length>1?' matches':' match'):'No match in the list.'):$('land').value?l.length.toLocaleString('en-GB')+' places, biggest first':'Cities with a ready card first.'+(alone?' For all others, real places load from OpenStreetMap.':sample?' For the others, Claude finds places for this month, which counts towards your usage.':''),'fmsg');
   $('res').replaceChildren(...l.slice(0,lim).map(c=>item(CARDS[CID[c.id]]&&CARDS[CID[c.id]].n!==c.n?CARDS[CID[c.id]].n+', '+land(c.c):c.n+', '+(c.r?c.r+', ':'')+land(c.c),at?Math.round(c.d)+' km':CID[c.id]?'Ready card':c.p?c.p.toLocaleString('en-GB')+' people':'',()=>choose(c))));
   if(!l.length&&v&&!at)$('res').append(item('Use “'+v+'” anyway','',()=>{const k='x-'+key(v);if(k==='x-')return;if(!saved[k])place={b:k,name:v.slice(0,40)};$('find').close();open(k)}));$('more').hidden=l.length<=lim}
 const finder=()=>{if($('find').open)return;$('find').showModal();$('near').hidden=true;at=null;lim=20;$('city').value='';$('land').value='';say('','fmsg')};
@@ -203,7 +212,7 @@ if(L.cur&&(isGame(L.cur)?saved[L.cur]:info(base(L.cur))))cur=L.cur;
 async function boot(){if(window.claude?.use){say('Loading your saved cards…');draw();show('card');
     try{await Promise.race([new Promise((_,r)=>setTimeout(()=>r(0),10000)),(async()=>{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)throw 0;const id=await u.id();if(!id)throw 0;const s=await d.collection('data/users/'+id).get();if(s.metadata?.fromCache)throw 0;if(ready)return;
       for(const x of s.docs){const c=x.data();if(okCard(c))saved[x.id]=JSON.parse(JSON.stringify(c))}uid=id;db=d})()]);say('');live()}catch{say('Your account storage is not available, so progress is kept in this browser only.')}}
-  ready=true;store.put();draw();show(view)}
+  ready=true;store.put();draw();show(view);real(cur)}
 boot();
 const use=(n,f)=>window.claude?.use?.(n).then(x=>{if(x)return f(x)}).catch(()=>{});
 use('sample',async s=>{sample=s;try{web=!!(await s.limits()).webSearch}catch{}draw()});use('assets',a=>{assets=a});use('downloads',d=>{dl=d});
