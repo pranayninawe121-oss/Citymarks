@@ -40,8 +40,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 main.wrap{padding-inline:clamp(8px,2vw,16px)}
 #tabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}#tabs button{flex:none;border:0;background:none;color:var(--soft);padding:6px 12px}#tabs button[aria-pressed=true]{color:var(--ink);background:var(--bg)}
 #now{background:var(--bg);border-radius:14px;padding:14px;margin-bottom:16px}.nh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}#now h2{font-size:25px}
-#picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}#picks button{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;text-align:left;line-height:1.25;padding:10px 12px}#picks p{grid-column:1/-1}
-@media(max-width:560px){#picks{grid-template-columns:minmax(0,1fr)}#picks button{flex-direction:row;justify-content:space-between;align-items:center;gap:12px}#picks span{text-align:right;flex:none;max-width:48%}}
+#picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}#picks button{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;text-align:left;line-height:1.25;padding:10px 12px}#picks p{grid-column:1/-1}#picks .pn{display:grid;flex:1}#picks .pn .small{font-weight:500}
+@media(max-width:560px){#picks{grid-template-columns:minmax(0,1fr)}#picks button{flex-direction:row;justify-content:space-between;align-items:center;gap:12px}#picks button>.soft{text-align:right;flex:none;max-width:40%}}
 .tile.fit::before{content:"";position:absolute;left:calc(50% - 3px);bottom:4px;width:6px;height:6px;border-radius:50%;background:light-dark(#d29200,var(--gold))}
 #ilist{list-style:none;margin:0;padding:0;display:grid;gap:14px}#ilist li{display:grid;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .stage{display:grid;gap:18px}@media(min-width:880px){.stage{grid-template-columns:minmax(0,1fr) 270px;align-items:start}}
@@ -50,7 +50,8 @@ main.wrap{padding-inline:clamp(8px,2vw,16px)}
 .tile{position:relative;aspect-ratio:1;min-height:0;padding:4px;border:1px solid var(--line);border-radius:clamp(7px,1.4vw,12px);background:var(--bg);font:600 clamp(15px,2.700vw,23px)/1.06 "Barlow Condensed","Arial Narrow",sans-serif;overflow:hidden;overflow-wrap:break-word;text-align:center;transition:transform .15s,background .25s}
 [data-n="3"] .tile{font-size:clamp(18px,3.600vw,29px)}[data-n="5"] .tile{font-size:clamp(13px,2.100vw,18px);line-height:1.02;padding:2px;font-weight:500}
 @media(hover:hover){.tile:hover{transform:translateY(-2px)}}
-.tile>span{position:relative;display:block;width:100%}
+.tile>span{position:relative;display:block;width:100%}.tile small{display:none;font:500 13px/1.1 Barlow,system-ui,sans-serif;margin-top:4px;opacity:.82}@media(min-width:680px){.tile small{display:block}[data-n="5"] .tile small{display:none}}[data-n="3"] .tile small{display:block}
+
 .tile.done{background:var(--h);border-color:var(--h);color:#fff}
 .tile.done::after{content:"";position:absolute;right:7px;top:5px;width:6px;height:11px;border:solid var(--gold);border-width:0 2.500px 2.500px 0;transform:rotate(42deg)}
 .tile.line{box-shadow:0 0 0 3px var(--gold)}.tile.hot{background:var(--gold);color:#17181b}
@@ -87,7 +88,7 @@ aside{display:grid;gap:14px;align-content:start}aside label{font-weight:600;disp
 <section id="v-crew" hidden><h2>Same card, first to bingo wins</h2><p id="crewnote" class="soft" style="margin:8px 0 14px;max-width:64ch"></p>
 <div id="crewon" hidden><label for="nick" style="font-weight:600">Your name in games</label><input id="nick" maxlength="24" autocomplete="off" style="max-width:300px;display:block;margin:5px 0 12px"><button class="main" id="crewnew" type="button">Start a game</button><div id="games"></div></div></section>
 </div></main>
-<footer class="wrap small soft" style="padding-block:20px 36px">City list from <a style="color:inherit" href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, CC BY 4.0. Map from Natural Earth. Check opening times before you go.</footer>
+<footer class="wrap small soft" style="padding-block:20px 36px">City list from <a style="color:inherit" href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, CC BY 4.0. Map from Natural Earth. Places can close or change hours, so check before you go.</footer>
 <style>
 dialog{width:min(520px,calc(100% - 24px));max-height:88vh;border:0;border-radius:18px;padding:20px;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px #000a}dialog::backdrop{background:#0b0b0dab}
 dialog .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}dialog h2{overflow-wrap:anywhere}
@@ -105,7 +106,7 @@ dialog .top{display:flex;justify-content:space-between;gap:12px;align-items:flex
 <div id="near" hidden><p id="nearnote" class="small soft" style="margin-bottom:6px">Live location is blocked for pages inside Claude. Paste a Google Maps link or coordinates to search around that spot.</p><form id="nform" class="two"><input id="spot" placeholder="52.52, 13.40" aria-label="Google Maps link or coordinates" autocomplete="off"><button>Search</button></form></div>
 <select id="land" aria-label="Country"><option value="">All countries</option></select><p id="fmsg" class="small soft" role="status"></p><ul id="res"></ul><button id="more" type="button" hidden>Show more</button></div></dialog>
 <dialog id="sheet" aria-labelledby="tt"><div class="top"><h2 id="tt"></h2><button type="button" data-x>Close</button></div><div class="g">
-<p id="tdate" class="small soft"></p><img id="photo" alt="Your photo" hidden>
+<p id="twhere" style="font-size:19px;font-weight:600" hidden></p><p id="tdate" class="small soft"></p><img id="photo" alt="Your photo" hidden>
 <div class="row"><button class="main" id="tick" type="button">Mark as done</button><a class="btn" id="maps" target="_blank" rel="noopener"><svg class="i"><use href="#pin"/></svg>Open in Maps</a></div>
 <div id="memo" class="g"><div><b>Your rating</b><div id="rate" role="group" aria-label="Rating"></div></div>
 <label>Note<textarea id="note" rows="3" maxlength="600" placeholder="What do you want to remember?"></textarea></label>

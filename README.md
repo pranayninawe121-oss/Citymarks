@@ -4,7 +4,7 @@ A travel bingo card for any city. Tick off things to see, eat and do, with sugge
 
 ## Features
 
-- 50 cities with ready-made cards and seasonal squares
+- 50 cities with ready-made cards, seasonal squares and exact places for food and activities
 - Search over 130,000 cities, or find places near you
 - 3 × 3, 4 × 4 and 5 × 5 cards, with themes such as food, rainy day and date night
 - Photos, notes and ratings, collected in a travel diary
@@ -30,7 +30,7 @@ Progress, notes and photos stay in your browser. Location is used only when you 
 
 ## Good to know
 
-- Suggestions use typical hours and seasons, not live opening times. Check before you go.
+- Suggestions use typical hours and seasons, not live opening times. Named restaurants and shops can close, so check before you go.
 - Playing together and cards written by Claude work only in the Claude version.
 - After changing any file, raise the version in `sw.js` so installed copies update.
 
