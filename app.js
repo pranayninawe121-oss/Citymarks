@@ -79,7 +79,7 @@ function open(k){cur=k;draw.nostamp=false;say('');draw();store.put();$('tabs').s
 const tried=new Set();let looking='';
 async function real(k,again){if(!alone||!ready||isGame(k)||looking===k)return;const c0=get(k);if(!again&&(c0.gen!==true||tried.has(k)))return;tried.add(k);looking=k;draw();
   try{let ll=c0.ll;if(!ll){ll=await OSM.spot(c0.name);if(!ll)throw 0;if(place?.b===base(k))place.ll=ll}
-    const els=await OSM.load(base(k),ll,c0.cc),kk=clock(ll),T=OSM.pick(els,theme(k),kk,kk.ym+k),c=get(k);if(T.length<6)throw 0;
+    const els=await OSM.load(base(k),ll,c0.cc),kk=clock(ll),T=OSM.pick(els,theme(k),kk,kk.ym+k,c0.name),c=get(k);if(T.length<6)throw 0;
     const keep=y=>y.d||y.u,nx=T.filter(x=>!c.tiles.some(y=>keep(y)&&plain(y.t)===x.t)),n={...c,ll,osm:true,mo:kk.ym,tiles:c.tiles.map(y=>keep(y)?y:nx.shift()||y)};if(!saved[k]&&T.length<16)n.size=3;delete n.gen;delete n.ai;saved[k]=n;push(k);if(cur===k)say('Real places from travellers’ guides and open maps. Check that they are open before you go.')}
   catch{if(cur===k)say(navigator.onLine===false?'You are offline. Real places load when you are back online.':'Real places could not be loaded right now. Tap “Find real places” to try again.')}
   looking='';draw()}
