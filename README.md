@@ -5,7 +5,7 @@ A travel bingo card for any city. Tick off things to see, eat and do, with sugge
 ## Features
 
 - 50 cities with ready-made cards, seasonal squares and exact places for food and activities
-- Real restaurants, cafés and sights for other cities, loaded live from OpenStreetMap
+- Real restaurants, cafés and sights for other cities, loaded live from Wikivoyage, Wikipedia and OpenStreetMap
 - Search over 130,000 cities, or find places near you
 - 3 × 3, 4 × 4 and 5 × 5 cards, with themes such as food, rainy day and date night
 - Photos, notes and ratings, collected in a travel diary
@@ -27,7 +27,7 @@ To publish it, turn on GitHub Pages for the main branch, root folder.
 
 ## Privacy
 
-Progress, notes and photos stay in your browser. Location is used only when you tap "Near me", and it is not sent anywhere. For cities without a ready card, the page sends the city's position, not yours, to OpenStreetMap servers. The page loads its fonts from Google Fonts. "Open in Maps" opens Google Maps.
+Progress, notes and photos stay in your browser. Location is used only when you tap "Near me", and it is not sent anywhere. For cities without a ready card, the page sends the city's position, not yours, to Wikivoyage, Wikipedia and sometimes OpenStreetMap servers. The page loads its fonts from Google Fonts. "Open in Maps" opens Google Maps.
 
 ## Good to know
 
@@ -38,6 +38,6 @@ Progress, notes and photos stay in your browser. Location is used only when you 
 ## Credits
 
 - City data: [GeoNames](https://www.geonames.org/), CC BY 4.0, via [all-the-cities](https://www.npmjs.com/package/all-the-cities) (MIT), shortened and reformatted
-- Places in other cities: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, through the Overpass API
+- Places in other cities: [Wikivoyage](https://www.wikivoyage.org/) and [Wikipedia](https://en.wikipedia.org/), CC BY-SA 4.0, shortened; © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL, through the Overpass API
 - Map: [Natural Earth](https://www.naturalearthdata.com/), public domain, via [world-atlas](https://github.com/topojson/world-atlas) (ISC)
 - Time zones: [tz-lookup](https://www.npmjs.com/package/tz-lookup), CC0
