@@ -24,7 +24,7 @@ function get(k){const s=saved[k];if(s)return{...s,size:[3,4,5].includes(s.size)?
   const C0=CARDS[b],kk=clock(i.ll),mine=C0&&!own?compose(b,kk,1).filter(x=>{const s=traits(x,C0.y,C0.c).s,f=FOOD.test(plain(x.t))||/glühwein|drink/i.test(x.t);return{food:f,rain:!f&&s==='day',date:/set|eve|dark|glow/.test(s),free:!f&&/light|set/.test(s)}[th]}):[];
   if(mine.length>1){const has=new Set(mine.map(x=>x.t));return{name:i.name,cc:i.cc,ll:i.ll,size:mine.length>12?4:3,gen:'mix',tiles:fill([...mine,...compose(b,kk,1).filter(x=>!has.has(x.t))])}}
   return{name:i.name,...(i.cc?{cc:i.cc}:{}),...(i.ll?{ll:i.ll}:{}),size:4,...(own?{}:{gen:true}),tiles:own?compose(b,clock(i.ll)):fill(THEMES[th][1].map(t=>({t,d:0})))}}
-const where=(x,k)=>x.v||CARDS[isGame(k)?saved[k]?.from||'':base(k)]?.v?.[plain(x.t)]||'',full=(x,k)=>plain(x.t)+(where(x,k)?', '+where(x,k):'');
+const where=(x,k)=>x.v||CARDS[isGame(k)?saved[k]?.from||'':base(k)]?.v?.[plain(x.t)]||'',spotOf=(x,k)=>{const v=where(x,k),t=plain(x.t);if(!v)return'';for(let i=v.indexOf(', ');i>0;i=v.indexOf(', ',i+2))if(t.endsWith(v.slice(0,i)))return v.slice(i+2);return t.endsWith(v)?'':v},full=(x,k)=>plain(x.t)+(spotOf(x,k)?', '+spotOf(x,k):'');
 const score=c=>{const n=c.size,on=c.tiles.slice(0,n*n).map(x=>!!x.d),hit=lines(n).filter(l=>l.every(i=>on[i]));return{n:on.filter(Boolean).length,all:n*n,on,hit}};
 const hue=k=>{const b=isGame(k)?(saved[k]?.from||k):base(k);return CARDS[b]?.h||HUES[[...b].reduce((a,x)=>(a*31+x.charCodeAt(0))>>>0,7)%8]};
 /* skyline */
@@ -52,7 +52,7 @@ function draw(){const c=get(cur),s=score(c),lit=new Set(s.hit.flat()),B=$('board
   B.style.setProperty('--n',c.size);B.dataset.n=c.size;
   while(B.children.length>s.all)B.lastChild.remove();
   while(B.children.length<s.all){const i=B.children.length,t=el('button');t.type='button';t.append(el('span'));t.onclick=()=>sheet(i);B.append(t)}
-  c.tiles.slice(0,s.all).forEach((x,i)=>{const t=B.children[i];t.className='tile'+(x.d?' done':'')+(lit.has(i)?' line':'')+(x.p&&x.d?' pic':'')+(fit.has(i)?' fit':'');t.lastChild.replaceChildren(soft(x.t),...(where(x,cur)?[el('small','',where(x,cur).split(',')[0])]:[]));t.disabled=!ready;t.setAttribute('aria-label',full(x,cur)+(x.d?', done':''));
+  c.tiles.slice(0,s.all).forEach((x,i)=>{const t=B.children[i];t.className='tile'+(x.d?' done':'')+(lit.has(i)?' line':'')+(x.p&&x.d?' pic':'')+(fit.has(i)?' fit':'');t.lastChild.replaceChildren(soft(x.t),...(spotOf(x,cur)?[el('small','',spotOf(x,cur).split(',')[0])]:[]));t.disabled=!ready;t.setAttribute('aria-label',full(x,cur)+(x.d?', done':''));
     const p=x.d?x.p||'':'';if((t.dataset.p||'')!==p){t.dataset.p=p;t.querySelector('img')?.remove();if(p)purl(p).then(u=>{if(u&&t.dataset.p===p&&!t.querySelector('img')){const m=el('img');m.alt='';m.src=u;m.onerror=()=>m.remove();t.prepend(m)}})}});
   squeeze();$('stamp').hidden=s.n<s.all||!!draw.nostamp;if(s.n===s.all)$('stampd').textContent=new Date(Math.max(...c.tiles.slice(0,s.all).map(x=>x.d))).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   ['dice','mix','clear','drop','make','theme','share','crewgo','ask','fresh'].forEach(i=>$(i).disabled=!ready||busy);
@@ -70,7 +70,7 @@ function moment(c,s,k){const L=c.tiles.slice(0,s.all).map((x,i)=>({x,i,q:feel(x,
   picks=P;const day=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][k.w];
   $('nowt').textContent=(from?'Next up in ':'Good right now in ')+c.name;$('nowd').textContent=day+', '+k.d+' '+MN[k.m-1]+', '+hhmm(k.h)+(k.sun.s-k.sun.r>.1&&k.sun.s<24?'. Sunset '+hhmm(k.sun.s):'')+(from||!P.length?'':'. Dots mark squares that suit this moment.');
   const why=o=>o.q.e>0?'Today only':o.q.m?(o.q.m.length===1?'Only in '+months(o.q.m):months(o.q.m)):o.q.s==='light'&&!from?'Daylight until '+hhmm(k.sun.s):o.q.s==='set'?'Sunset at '+hhmm(k.sun.s):SLOTS[o.q.s];
-  $('picks').replaceChildren(...P.map(o=>{const b=el('button');b.type='button';b.disabled=!ready;const w=where(o.x,cur),n=el('span','pn');n.append(el('b','',plain(o.x.t)));if(w)n.append(el('span','small',w));b.append(n,el('span','small soft',(from?'From '+hhmm(from)+', ':'')+(from&&!o.q.m?why(o).toLowerCase():why(o))));b.onclick=()=>sheet(o.i);return b}));
+  $('picks').replaceChildren(...P.map(o=>{const b=el('button');b.type='button';b.disabled=!ready;const w=spotOf(o.x,cur),n=el('span','pn');n.append(el('b','',plain(o.x.t)));if(w)n.append(el('span','small',w));b.append(n,el('span','small soft',(from?'From '+hhmm(from)+', ':'')+(from&&!o.q.m?why(o).toLowerCase():why(o))));b.onclick=()=>sheet(o.i);return b}));
   if(!P.length)$('picks').append(el('p','soft',L.length?'Nothing left on this card suits today.':'This card is full.'))}
 $('find2').onclick=()=>real(cur,true);
 $('fresh').onclick=()=>{if(get(cur).osm){real(cur,true);return}const m=clk(get(cur));change(c=>{const n=compose(cur,m).filter(x=>!c.tiles.some(y=>(y.d||y.u)&&plain(y.t)===plain(x.t)));c.tiles=c.tiles.map(y=>y.d||y.u?y:n.shift()||y);c.mo=m.ym});say('Updated for '+MN[m.m-1]+'. Finished squares and your own ideas stayed.')};
@@ -101,7 +101,7 @@ let nt=0;
 function sheet(i,lead){ti=i;$('pmsg').textContent='';paint(lead);$('sheet').showModal()}
 function paint(lead){const c=get(cur),x=c.tiles[ti];$('tt').textContent=plain(x.t);$('tdate').textContent=x.d?'Done on '+new Date(x.d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):(lead?lead+'. ':'')+(q=>q.e==='e'?'Event in '+months(q.m)+'. Check this year’s dates':q.e>0?'On '+q.e+' '+months(q.m):'Best: '+SLOTS[q.s].toLowerCase()+(q.m?', '+months(q.m):'')+(q.w?', '+(q.w.length>1?'at the weekend':q.w[0]?'on Saturdays':'on Sundays'):''))(feel(x,c,clk(c)));
   $('tick').textContent=x.d?'Undo':'Mark as done';$('tick').className=x.d?'':'main';
-  const v=where(x,cur);$('twhere').textContent=v;$('twhere').hidden=!v;const q=(v||plain(x.t))+' '+c.name+(c.cc?' '+land(c.cc):'');$('maps').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+  const v=where(x,cur),sv=spotOf(x,cur);$('twhere').textContent=sv;$('twhere').hidden=!sv;const q=(v||plain(x.t))+' '+c.name+(c.cc?' '+land(c.cc):'');$('maps').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
   $('thours').hidden=!x.o;$('thours').textContent=x.o?'Listed hours: '+x.o:'';$('tinfo').hidden=!x.i;$('tinfo').textContent=x.i||'';$('memo').hidden=!x.d;$('edit').hidden=!!x.d||isGame(cur);$('etext').value=plain(x.t);if(document.activeElement!==$('note'))$('note').value=x.n||'';
   $('rate').replaceChildren(...[1,2,3,4,5].map(n=>{const b=el('button',n<=(x.r||0)?'on':'','★');b.type='button';b.setAttribute('aria-label',n+' of 5');b.setAttribute('aria-pressed',n===x.r);b.onclick=()=>{change(c=>{c.tiles[ti].r=x.r===n?0:n});paint()};return b}));
   $('photow').hidden=!(assets||alone);$('plabel').textContent=x.p?'Change photo':'Add a photo';$('pdel').hidden=!x.p;$('photo').hidden=true;const p=x.p;if(p)purl(p).then(u=>{if(u&&get(cur).tiles[ti]?.p===p){$('photo').src=u;$('photo').hidden=false}})}
@@ -146,7 +146,7 @@ function atlas(){const best={};for(const [k,c0] of Object.entries(saved)){const 
   for(const b of $('zoom').children)b.setAttribute('aria-pressed',b.textContent===zone);
   $('mine').replaceChildren(...L.map(o=>{const li=el('li'),b=el('button'),m=el('span','m'),i=el('i');b.type='button';i.style.width=o.r*100+'%';m.append(i);b.append(el('span','t',o.name),m,el('span','r',o.n+' of '+o.all));b.onclick=()=>open(o.k);li.append(b);return li}));
   if(!L.length)$('mine').append(el('li','soft','No squares ticked yet. White dots are cities with a ready card.'));
-  const D=Object.entries(saved).flatMap(([k])=>{const c=get(k);return c.tiles.filter(x=>x.d&&(x.p||x.n||x.r)).map(x=>({...x,city:c.name,at:where(x,k)}))}).sort((a,b)=>b.d-a.d);$('nodiary').hidden=!!D.length;
+  const D=Object.entries(saved).flatMap(([k])=>{const c=get(k);return c.tiles.filter(x=>x.d&&(x.p||x.n||x.r)).map(x=>({...x,city:c.name,at:spotOf(x,k)}))}).sort((a,b)=>b.d-a.d);$('nodiary').hidden=!!D.length;
   $('diary').replaceChildren(...D.slice(0,120).map(x=>{const a=el('article'),d=el('div');if(x.p)purl(x.p).then(u=>{if(u){const m=el('img');m.alt=plain(x.t);m.loading='lazy';m.src=u;m.onerror=()=>m.remove();a.prepend(m)}});d.append(el('b','',plain(x.t)),el('span','small soft',(x.at?x.at+'. ':'')+x.city+', '+new Date(x.d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})));if(x.r){const r=el('div','stars','★'.repeat(Math.min(5,x.r|0)));r.style.padding=0;d.append(r)}if(x.n)d.append(el('p','',x.n));a.append(d);return a}))}
 /* together */
 let mine={name:'',g:{}},games={},plays={},sending=false,again=false,mineOk=false;
