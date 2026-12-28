@@ -34,7 +34,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <header class="hero"><svg id="sky" viewBox="0 0 1200 430" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg>
 <div class="wrap"><div class="bar"><span class="big brand">Citymarks</span><nav class="seg" id="views" aria-label="Views"><button type="button" data-v="card">Card</button><button type="button" data-v="map">My map</button><button type="button" data-v="crew">Together</button></nav></div>
 <h1 id="name">City</h1><p id="score" role="status"></p>
-<div class="row"><button class="glass" id="openfind" type="button"><svg class="i"><use href="#s"/></svg>Find a city</button><button class="glass" id="loc" type="button"><svg class="i"><use href="#pin"/></svg>Near me</button></div></div></header>
+<div class="row"><button class="glass" id="openfind" type="button"><svg class="i"><use href="#s"/></svg>Find a city</button><button class="glass" id="loc" type="button"><svg class="i"><use href="#pin"/></svg>Near me</button><button type="button" class="abtn" popovertarget="aboutapp" aria-label="About Citymarks" title="About Citymarks"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.600v.1"/></svg></button></div></div></header>
 <style>
 .lift{position:relative;margin-top:-62px;background:var(--paper);border-radius:18px;padding:clamp(12px,2.4vw,24px);box-shadow:0 1px 0 #fff2 inset,0 18px 44px -22px #000a}
 main.wrap{padding-inline:clamp(8px,2vw,16px)}
@@ -88,7 +88,7 @@ aside{display:grid;gap:14px;align-content:start}aside label{font-weight:600;disp
 <section id="v-crew" hidden><h2>Same card, first to bingo wins</h2><p id="crewnote" class="soft" style="margin:8px 0 14px;max-width:64ch"></p>
 <div id="crewon" hidden><label for="nick" style="font-weight:600">Your name in games</label><input id="nick" maxlength="24" autocomplete="off" style="max-width:300px;display:block;margin:5px 0 12px"><button class="main" id="crewnew" type="button">Start a game</button><div id="games"></div></div></section>
 </div></main>
-<footer class="wrap small soft" style="padding-block:20px 36px"><p style="margin:0 0 8px;font-size:16px;color:var(--ink)">Created by <strong>Pranay Ninawe</strong></p>City list from <a style="color:inherit" href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, CC BY 4.0. Places in other cities from <a style="color:inherit" href="https://www.wikivoyage.org/" target="_blank" rel="noopener">Wikivoyage</a> and <a style="color:inherit" href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA 4.0, shortened) and © <a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Map from Natural Earth. Places can close or change hours, so check before you go.</footer>
+<footer class="wrap small soft" style="padding-block:20px 36px"><p style="margin:0 0 8px;font-size:16px;color:var(--ink)">Created by <strong>Pranay Ninawe</strong> <button type="button" class="alink" popovertarget="aboutapp">About Citymarks</button></p>City list from <a style="color:inherit" href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, CC BY 4.0. Places in other cities from <a style="color:inherit" href="https://www.wikivoyage.org/" target="_blank" rel="noopener">Wikivoyage</a> and <a style="color:inherit" href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA 4.0, shortened) and © <a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Map from Natural Earth. Places can close or change hours, so check before you go.</footer>
 <style>
 dialog{width:min(520px,calc(100% - 24px));max-height:88vh;border:0;border-radius:18px;padding:20px;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px #000a}dialog::backdrop{background:#0b0b0dab}
 dialog .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}dialog h2{overflow-wrap:anywhere}
@@ -115,4 +115,36 @@ dialog .top{display:flex;justify-content:space-between;gap:12px;align-items:flex
 <dialog id="ideas" aria-labelledby="ideat"><div class="top"><h2 id="ideat"></h2><button type="button" data-x>Close</button></div><div class="g"><p id="imsg" class="small soft" role="status"></p><ul id="ilist"></ul></div></dialog>
 <canvas id="fx" hidden></canvas><div id="cheer" class="big" role="status" hidden>Bingo!</div>
 <script src="tz.js"></script><script src="data.js"></script><script src="now.js"></script><script src="osm.js"></script><script src="app.js"></script>
+<!-- About page. Opens without any script, through the popover attribute. -->
+<style>
+.abtn{all:unset;pointer-events:auto;box-sizing:border-box;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;cursor:pointer;color:inherit;flex:none}.abtn svg{display:block}
+.alink{all:unset;box-sizing:border-box;display:inline-block;cursor:pointer;margin-left:12px;padding:10px 0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.abtn:focus-visible,.alink:focus-visible,#aboutapp button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+html:has(#aboutapp:popover-open){overflow:hidden}
+#aboutapp{--ab:var(--paper);--ai:var(--ink);--am:var(--soft);--al:var(--line);--cov:linear-gradient(#0c4650,#0f6f78);--coi:#fff;--num:#f0b93a;--nui:#17181b;--hf:"DM Serif Display",Georgia,serif;--hw:400;--hs:clamp(48px,14vw,72px);box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(640px,100%);max-width:none;height:100dvh;max-height:none;padding:0;border:0;overflow:auto;overscroll-behavior:contain;background:var(--ab);color:var(--ai);text-align:left;text-shadow:none;line-height:1.55;font-size:17px;z-index:99}
+#aboutapp::backdrop{background:#000a}
+#aboutapp *{box-sizing:border-box}
+#aboutapp .x{all:unset;border:1px solid var(--al);box-sizing:border-box;position:sticky;top:max(12px,env(safe-area-inset-top));z-index:2;float:right;margin:12px 14px -56px 0;width:44px;height:44px;border-radius:50%;background:var(--ab);color:var(--ai);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 6px #0003}
+#aboutapp .cover{background:var(--cov);color:var(--coi);padding:max(72px,calc(env(safe-area-inset-top) + 60px)) 24px 30px}
+#aboutapp .cover h2{margin:0;padding-right:20px;color:inherit;font-family:var(--hf);font-weight:var(--hw);font-size:var(--hs);line-height:1;letter-spacing:-.02em;text-align:left;text-wrap:balance}
+#aboutapp .cover p{margin:16px 0 0;max-width:34ch;color:inherit;font-size:20px;line-height:1.4;font-weight:500}
+#aboutapp .txt{padding:8px 24px 44px}
+#aboutapp h3{margin:28px 0 6px;color:inherit;font-family:var(--hf);font-weight:var(--hw);font-size:26px;line-height:1.15;letter-spacing:-.01em}
+#aboutapp .txt p{margin:0;max-width:60ch;color:inherit;font-size:17px;line-height:1.55}
+#aboutapp ol{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}
+#aboutapp li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:0 14px;margin:0;padding:14px 0;border-top:1px solid var(--al);max-width:none}#aboutapp li:first-child{border-top:0}
+#aboutapp li::before{content:counter(s);grid-row:1/3;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--num);color:var(--nui);font-weight:700;font-size:17px;line-height:1}
+#aboutapp li strong{font-weight:650;font-size:18px}#aboutapp li span{grid-column:2;color:var(--am);display:block}#aboutapp li b{color:var(--ai);font-weight:600}
+#aboutapp .txt .small{margin-top:10px;color:var(--am);font-size:16px}#aboutapp .small b{color:var(--ai)}#aboutapp .txt .sig{margin-top:30px;padding-top:18px;border-top:1px solid var(--al);color:var(--am)}#aboutapp .sig b{color:var(--ai)}
+@media(min-width:700px){#aboutapp{height:fit-content;max-height:88vh;border-radius:22px}}
+@media(prefers-reduced-motion:no-preference){#aboutapp:popover-open{animation:abin .28s cubic-bezier(.2,.8,.2,1)}@keyframes abin{from{opacity:0;transform:translateY(18px)}}}
+.hero .abtn{background:#fff;color:#17181b;border-radius:10px}
+</style>
+<div id="aboutapp" popover role="dialog" aria-labelledby="aboutapp-t"><button type="button" class="x" popovertarget="aboutapp" popovertargetaction="hide" aria-label="Close" autofocus><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="cover"><h2 id="aboutapp-t">Citymarks</h2><p>A bingo card for any city: things to see, eat and do, picked for the month and the time of day.</p></div>
+<div class="txt"><h3>Why we built it</h3><p>City guides show everyone the same ten places, whatever the season. We wanted something more playful that knows if it’s a December evening or a July morning.</p>
+<h3>The problem it solves</h3><p>Long lists make it hard to start, and you find out too late that something isn’t on right now. Citymarks gives you one card with ideas that fit the moment, and turns exploring into a game.</p>
+<h3>How to use it</h3><ol><li><strong>Find your city</strong><span>Tap <b>Find a city</b> or <b>Near me</b>.</span></li><li><strong>See what fits now</strong><span><b>Good right now</b> shows ideas for this moment. On the card, they have a small dot.</span></li><li><strong>Tick off squares</strong><span>Tap a square for details, then mark it as done. Add a photo or a note if you like.</span></li><li><strong>Fill a row</strong><span>Complete a line for bingo, or tap <b>Surprise me</b>. <b>My map</b> collects the cities you’ve played.</span></li></ol>
+<h3>Good to know</h3><p class="small">Suggestions use typical seasons and hours, not live opening times, so check before you go. Your ticks, notes and photos stay in this browser.</p>
+<p class="sig">Created by <b>Pranay Ninawe</b></p></div></div>
 </body></html>
